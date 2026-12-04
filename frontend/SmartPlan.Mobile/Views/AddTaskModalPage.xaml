@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- [Lab 2 و Lab 3 و Lab 5] صفحة إضافة مهمة جديدة: Grid واحد مسطّح بدون تداخل لتحسين الأداء -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:SmartPlan.Core.ViewModels;assembly=SmartPlan.Core"
+             x:Class="SmartPlan.Mobile.Views.AddTaskModalPage"
+             x:DataType="vm:AddTaskViewModel"
+             BackgroundColor="#F8FAFC"
+             Title="New Academic Task">
+
+    <!-- [Lab 3] Grid مسطّح داخل ScrollView؛ يتحول تلقائياً لعمودين عند عرض نافذة 700 فأكثر -->
+    <ScrollView>
+        <Grid x:Name="Form"
+              Padding="20"
+              ColumnSpacing="16"
+              RowSpacing="6"
+              ColumnDefinitions="*"
+              RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="WidthStates">
+                    <!-- يجب تعريف حالة Narrow حتى يرجع التصميم لعمود واحد عند تضييق النافذة -->
+                    <VisualState x:Name="Narrow">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="0" />
+                        </VisualState.StateTriggers>
+                    </VisualState>
+                    <!-- حالة Wide تفعّل عمودين من عرض 700 وترتب الحقول جنباً إلى جنب -->
+                    <VisualState x:Name="Wide">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="700" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Property="ColumnDefinitions" Value="*,*" />
+                            <Setter Property="RowDefinitions" Value="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" />
+                            <Setter TargetName="SuccessLabel" Property="Grid.ColumnSpan" Value="2" />
+                            <Setter TargetName="DraftLabel" Property="Grid.ColumnSpan" Value="2" />
+                            <Setter TargetName="DiscardButton" Property="Grid.ColumnSpan" Value="2" />
+                            <Setter TargetName="Heading" Property="Grid.ColumnSpan" Value="2" />
+                            <!-- وضع حقل رمز المادة بجانب العنوان -->
+                            <Setter TargetName="CourseLabel" Property="Grid.Row" Value="3" />
+                            <Setter TargetName="CourseLabel" Property="Grid.Column" Value="1" />
+                            <Setter TargetName="CourseEntry" Property="Grid.Row" Value="4" />
+                            <Setter TargetName="CourseEntry" Property="Grid.Column" Value="1" />
+                            <Setter TargetName="CourseErrorLabel" Property="Grid.Row" Value="5" />
+                            <Setter TargetName="CourseErrorLabel" Property="Grid.Column" Value="1" />
+                            <!-- وضع حقل تاريخ التسليم بجانب الوصف -->
+                            <Setter TargetName="DescriptionLabel" Property="Grid.Row" Value="6" />
+                            <Setter TargetName="DescriptionEditor" Property="Grid.Row" Value="7" />
+                            <Setter TargetName="DueLabel" Property="Grid.Row" Value="6" />
+                            <Setter TargetName="DueLabel" Property="Grid.Column" Value="1" />
+                            <Setter TargetName="DuePicker" Property="Grid.Row" Value="7" />
+                            <Setter TargetName="DuePicker" Property="Grid.Column" Value="1" />
+                            <!-- العناصر السفلية تمتد على عرض العمودين -->
+                            <Setter TargetName="DifficultyLabel" Property="Grid.Row" Value="8" />
+                            <Setter TargetName="DifficultyLabel" Property="Grid.ColumnSpan" Value="2" />
+                            <Setter TargetName="DifficultySlider" Property="Grid.Row" Value="9" />
+                            <Setter TargetName="DifficultySlider" Property="Grid.ColumnSpan" Value="2" />
+                            <Setter TargetName="SaveButton" Property="Grid.Row" Value="10" />
+                            <Setter TargetName="SaveButton" Property="Grid.ColumnSpan" Value="2" />
+                            <Setter TargetName="NoteLabel" Property="Grid.Row" Value="11" />
+                            <Setter TargetName="NoteLabel" Property="Grid.ColumnSpan" Value="2" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+
+            <!-- الصف 0: شريط النجاح الأخضر بعد الحفظ (يختفي تلقائياً بعد 3 ثوانٍ) -->
+            <Label x:Name="SuccessLabel"
+                   Text="{Binding StatusMessage}" IsVisible="{Binding HasSavedSuccess}"
+                   BackgroundColor="#ECFDF5" TextColor="#065F46" Padding="14,12" />
+
+            <!-- الصف 1: شريط استرجاع المسودة (Lab 2) مع زر Discard لحذف المسودة -->
+            <Label x:Name="DraftLabel" Grid.Row="1"
+                   Text="{Binding StatusMessage}" IsVisible="{Binding HasRestoredDraft}"
+                   BackgroundColor="#FEF3C7" TextColor="#92400E" Padding="14,14,110,14"
+                   MinimumHeightRequest="48" VerticalTextAlignment="Center" />
+            <Button x:Name="DiscardButton" Grid.Row="1"
+                    Text="Discard" Command="{Binding DiscardDraftCommand}" IsVisible="{Binding HasRestoredDraft}"
+                    BackgroundColor="Transparent" TextColor="#92400E"
+                    HorizontalOptions="End" VerticalOptions="Center"
+                    MinimumHeightRequest="48" MinimumWidthRequest="48"
+                    SemanticProperties.Hint="Deletes the restored draft and clears the form" />
+
+            <!-- الصف 2: عنوان الصفحة الرئيسي -->
+            <Label x:Name="Heading" Grid.Row="2"
+                   Text="Create Study Task or Exam" FontSize="20" FontFamily="OpenSansSemibold" TextColor="#1E293B"
+                   SemanticProperties.HeadingLevel="Level1" />
+
+            <!-- الصفوف 3 إلى 5: حقل العنوان مع رسالة الخطأ من ViewModel -->
+            <Label x:Name="TitleLabel" Grid.Row="3" Text="Task / Exam Title *" TextColor="#475569" />
+            <Entry x:Name="TitleEntry" Grid.Row="4" Placeholder="e.g. BCNF Midterm Preparation"
+                   Text="{Binding Title}" BackgroundColor="White" MinimumHeightRequest="48" ReturnType="Next" />
+            <Label x:Name="TitleErrorLabel" Grid.Row="5" Text="{Binding TitleError}" TextColor="#B91C1C" FontSize="12" />
+
+            <!-- الصفوف 6 إلى 8: حقل رمز المادة مع رسالة الخطأ -->
+            <Label x:Name="CourseLabel" Grid.Row="6" Text="Course Code *" TextColor="#475569" />
+            <Entry x:Name="CourseEntry" Grid.Row="7" Placeholder="e.g. CS342"
+                   Text="{Binding CourseCode}" BackgroundColor="White" MinimumHeightRequest="48" ReturnType="Next" />
+            <Label x:Name="CourseErrorLabel" Grid.Row="8" Text="{Binding CourseCodeError}" TextColor="#B91C1C" FontSize="12" />
+
+            <!-- الصفوف 9 إلى 10: الوصف -->
+            <Label x:Name="DescriptionLabel" Grid.Row="9" Text="Description &amp; Key Topics" TextColor="#475569" />
+            <Editor x:Name="DescriptionEditor" Grid.Row="10" Placeholder="Notes, chapters, or exam hall information..."
+                    Text="{Binding Description}" BackgroundColor="White" AutoSize="TextChanges" MinimumHeightRequest="80" />
+
+            <!-- الصفوف 11 إلى 12: تاريخ التسليم -->
+            <Label x:Name="DueLabel" Grid.Row="11" Text="Due Date" TextColor="#475569" />
+            <DatePicker x:Name="DuePicker" Grid.Row="12" Date="{Binding DueDate}" TextColor="#1E293B"
+                        VerticalOptions="Start" MinimumHeightRequest="48"
+                        SemanticProperties.Description="Due date" />
+
+            <!-- الصفوف 13 إلى 14: شريط تمرير مستوى الصعوبة -->
+            <Label x:Name="DifficultyLabel" Grid.Row="13"
+                   Text="{Binding Difficulty, StringFormat='Difficulty: {0} of 5'}" TextColor="#475569" />
+            <Slider x:Name="DifficultySlider" Grid.Row="14" Minimum="1" Maximum="5" Value="{Binding Difficulty}"
+                    MinimumTrackColor="#4F46E5" MinimumHeightRequest="48"
+                    SemanticProperties.Description="Difficulty, 1 easy to 5 heavy" />
+
+            <!-- الصف 15: زر الحفظ (Lab 5) يتعطل ويتغير لونه للرمادي عبر DataTrigger عندما CanSaveTask = false -->
+            <Button x:Name="SaveButton" Grid.Row="15" Text="Save Academic Task" Command="{Binding SaveTaskCommand}"
+                    BackgroundColor="#4F46E5" TextColor="White" CornerRadius="8"
+                    MinimumHeightRequest="48" Margin="0,10,0,0">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding CanSaveTask}" Value="False">
+                        <Setter Property="BackgroundColor" Value="#94A3B8" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+
+            <!-- الصف 16: ملاحظة توضيحية -->
+            <Label x:Name="NoteLabel" Grid.Row="16"
+                   Text="Drafts are saved automatically when the app goes to the background."
+                   FontSize="12" TextColor="#64748B" HorizontalTextAlignment="Center" />
+        </Grid>
+    </ScrollView>
+
+</ContentPage>

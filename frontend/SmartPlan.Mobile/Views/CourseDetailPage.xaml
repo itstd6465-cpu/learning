@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- [Lab 4] صفحة تفاصيل المادة: تعرض البيانات التي تم تحميلها بناءً على CourseCode القادم في المسار -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:SmartPlan.Core.ViewModels;assembly=SmartPlan.Core"
+             x:Class="SmartPlan.Mobile.Views.CourseDetailPage"
+             x:DataType="vm:CourseDetailViewModel"
+             BackgroundColor="#F8FAFC"
+             Title="Course Details">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="16">
+
+            <!-- بطاقة رمز المادة واسمها -->
+            <Border Stroke="#E2E8F0"
+                    StrokeShape="RoundRectangle 16"
+                    BackgroundColor="#4F46E5"
+                    Padding="20">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{Binding CourseCode}"
+                           SemanticProperties.HeadingLevel="Level1"
+                           FontSize="24"
+                           FontFamily="OpenSansSemibold"
+                           TextColor="White" />
+                    <Label Text="{Binding Title}"
+                           FontSize="18"
+                           TextColor="#E0E7FF" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- بطاقة البيانات التفصيلية للمادة -->
+            <Border Stroke="#E2E8F0"
+                    StrokeShape="RoundRectangle 12"
+                    BackgroundColor="White"
+                    Padding="16">
+                <VerticalStackLayout Spacing="12">
+                    <HorizontalStackLayout Spacing="12">
+                        <Label Text="Instructor:" TextColor="#64748B" WidthRequest="100" />
+                        <Label Text="{Binding Instructor}" FontFamily="OpenSansSemibold" TextColor="#1E293B" />
+                    </HorizontalStackLayout>
+                    <HorizontalStackLayout Spacing="12">
+                        <Label Text="Default Room:" TextColor="#64748B" WidthRequest="100" />
+                        <Label Text="{Binding Room}" TextColor="#1E293B" />
+                    </HorizontalStackLayout>
+                    <HorizontalStackLayout Spacing="12">
+                        <Label Text="Schedule:" TextColor="#64748B" WidthRequest="100" />
+                        <Label Text="{Binding Schedule}" TextColor="#1E293B" />
+                    </HorizontalStackLayout>
+                    <HorizontalStackLayout Spacing="12">
+                        <Label Text="Difficulty:" TextColor="#64748B" WidthRequest="100" />
+                        <Label Text="{Binding Difficulty, StringFormat='{0} / 5'}" TextColor="#4F46E5" FontFamily="OpenSansSemibold" />
+                    </HorizontalStackLayout>
+                    <HorizontalStackLayout Spacing="12">
+                        <Label Text="Enrolled:" TextColor="#64748B" WidthRequest="100" />
+                        <Label Text="{Binding EnrolledStudents, StringFormat='{0} Students'}" TextColor="#0D9488" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- [Lab 4] زر الرجوع للخلف عبر GoBackCommand -->
+            <Button Text="← Back to Planner"
+                    Command="{Binding GoBackCommand}"
+                    BackgroundColor="#EEF2FF"
+                    TextColor="#4F46E5"
+                    CornerRadius="8"
+                    MinimumHeightRequest="48" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

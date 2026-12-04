@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- [Lab 3 و Lab 5 و Lab 7] الشاشة الرئيسية: x:DataType يفعّل Compiled Bindings السريعة ويكتشف الأخطاء وقت التجميع -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:SmartPlan.Core.ViewModels;assembly=SmartPlan.Core"
+             xmlns:models="clr-namespace:SmartPlan.Core.Models;assembly=SmartPlan.Core"
+             x:Class="SmartPlan.Mobile.Views.StudentHomePage"
+             x:DataType="vm:StudentHomeViewModel"
+             BackgroundColor="#F8FAFC"
+             Title="Dashboard">
+
+    <!-- [Lab 3] تخطيط متكيف: في الشاشات الضيقة عمود واحد، وعند عرض 700 فأكثر ينتقل الجدول للعمود الثاني -->
+    <ScrollView>
+        <Grid x:Name="MainLayout" Padding="20" RowSpacing="16" ColumnSpacing="20"
+              ColumnDefinitions="*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+
+            <!-- إدارة حالات العرض المتكيف حسب عرض الشاشة -->
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="WidthStates">
+                    <VisualState x:Name="Narrow">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="0" />
+                        </VisualState.StateTriggers>
+                    </VisualState>
+                    <VisualState x:Name="Wide">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="700" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Property="ColumnDefinitions" Value="*,*" />
+                            <Setter Property="RowDefinitions" Value="Auto,Auto,Auto,Auto" />
+                            <Setter TargetName="ScheduleTitle" Property="Grid.Row" Value="0" />
+                            <Setter TargetName="ScheduleTitle" Property="Grid.Column" Value="1" />
+                            <Setter TargetName="ScheduleList" Property="Grid.Row" Value="1" />
+                            <Setter TargetName="ScheduleList" Property="Grid.Column" Value="1" />
+                            <Setter TargetName="ScheduleList" Property="Grid.RowSpan" Value="3" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+
+            <!-- [Lab 7] شريط مؤشر نبض الواجهة UI Heartbeat للتأكد أن خيط الواجهة لا يتجمد -->
+            <Border Stroke="#CBD5E1"
+                    StrokeShape="RoundRectangle 8"
+                    BackgroundColor="#FFFFFF"
+                    Padding="12,8">
+                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
+                    <BoxView WidthRequest="10" HeightRequest="10" Color="#10B981" CornerRadius="5" VerticalOptions="Center" />
+                    <Label x:Name="HeartbeatLabel"
+                           Text="UI Heartbeat: 0 (Fluid 60 FPS)"
+                           FontSize="13"
+                           FontFamily="OpenSansSemibold"
+                           TextColor="#334155" />
+                </HorizontalStackLayout>
+            </Border>
+
+            <!-- بطاقة الترحيب ورقم القيد -->
+            <Border Grid.Row="1" Stroke="#E2E8F0"
+                    StrokeShape="RoundRectangle 16"
+                    BackgroundColor="#4F46E5"
+                    Padding="20">
+                <VerticalStackLayout Spacing="6">
+                    <!-- SemanticProperties تساعد قارئ الشاشة للمكفوفين (Accessibility في Lab 3) -->
+                    <Label Text="{Binding StudentGreeting}"
+                           SemanticProperties.HeadingLevel="Level1"
+                           FontSize="22"
+                           FontFamily="OpenSansSemibold"
+                           TextColor="White" />
+                    <HorizontalStackLayout Spacing="12">
+                        <Label Text="{Binding StudentIdBadge}"
+                               FontSize="14"
+                               TextColor="#E0E7FF" />
+                        <Label Text="{Binding StreakText}"
+                               FontSize="14"
+                               TextColor="#FCD34D"
+                               FontFamily="OpenSansSemibold" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- بطاقة إحصائيات التقدم والساعات -->
+            <Border Grid.Row="2" Stroke="#E2E8F0"
+                    StrokeShape="RoundRectangle 14"
+                    BackgroundColor="White"
+                    Padding="16">
+                <Grid ColumnDefinitions="*,*">
+                    <VerticalStackLayout Grid.Column="0" Spacing="4">
+                        <Label Text="Study Progress" FontSize="12" TextColor="#64748B" />
+                        <Label Text="{Binding TodayProgressPercentage}" FontSize="20" FontFamily="OpenSansSemibold" TextColor="#4F46E5" />
+                        <Label Text="{Binding TasksCompletedSummary}" FontSize="12" TextColor="#94A3B8" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1" Spacing="4">
+                        <Label Text="Study Hours" FontSize="12" TextColor="#64748B" />
+                        <Label Text="{Binding StudyHoursSummary}" FontSize="20" FontFamily="OpenSansSemibold" TextColor="#0D9488" />
+                        <Label Text="Target: 4.0h/day" FontSize="12" TextColor="#94A3B8" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- [Lab 5] قسم مؤقت التركيز: الزر مربوط بأمر TogglePomodoroCommand في الـ ViewModel -->
+            <Border Grid.Row="3" Stroke="#E0E7FF"
+                    StrokeShape="RoundRectangle 14"
+                    BackgroundColor="#EEF2FF"
+                    Padding="16">
+                <HorizontalStackLayout Spacing="16" VerticalOptions="Center">
+                    <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                        <Label Text="Pomodoro Focus Session" FontSize="14" FontFamily="OpenSansSemibold" TextColor="#4338CA" />
+                        <Label Text="{Binding PomodoroDisplay}" FontSize="24" FontFamily="OpenSansSemibold" TextColor="#312E81" />
+                    </VerticalStackLayout>
+                    <!-- MinimumHeightRequest="48" لتحقيق معيار سهولة اللمس في Lab 3 -->
+                    <Button Text="Start Focus"
+                            Command="{Binding TogglePomodoroCommand}"
+                            BackgroundColor="#4F46E5"
+                            TextColor="White"
+                            CornerRadius="8"
+                            MinimumHeightRequest="48"
+                            VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Border>
+
+            <!-- عنوان جدول اليوم -->
+            <Label x:Name="ScheduleTitle" Grid.Row="4"
+                   SemanticProperties.HeadingLevel="Level2"
+                   Text="Today's Study Schedule"
+                   FontSize="18"
+                   FontFamily="OpenSansSemibold"
+                   TextColor="#1E293B"
+                   Margin="0,8,0,0" />
+
+            <!-- نستخدم BindableLayout هنا لأن القائمة قصيرة وداخل ScrollView فنتجنب تداخل تمرير قوائم -->
+            <VerticalStackLayout x:Name="ScheduleList" Grid.Row="5" BindableLayout.ItemsSource="{Binding TodaySessions}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:StudySessionItem">
+                        <Border Stroke="#E2E8F0"
+                                StrokeShape="RoundRectangle 10"
+                                BackgroundColor="White"
+                                Margin="0,4"
+                                Padding="14,12">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Border Grid.Column="0"
+                                        BackgroundColor="#E0E7FF"
+                                        StrokeShape="RoundRectangle 6"
+                                        Padding="8,4"
+                                        Margin="0,0,12,0"
+                                        VerticalOptions="Center">
+                                    <Label Text="{Binding CourseCode}"
+                                           TextColor="#4F46E5"
+                                           FontSize="13"
+                                           FontFamily="OpenSansSemibold" />
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                    <Label Text="{Binding TopicTitle}"
+                                           FontSize="15"
+                                           TextColor="#1E293B"
+                                           FontFamily="OpenSansSemibold" />
+                                    <Label Text="{Binding DurationMinutes, StringFormat='{0} minutes'}"
+                                           FontSize="12"
+                                           TextColor="#64748B" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+        </Grid>
+    </ScrollView>
+
+</ContentPage>

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="SmartPlan.Core/SmartPlan.Core.csproj" />
+  <Project Path="frontend/SmartPlan.Mobile/SmartPlan.Mobile.csproj" />
+  <Project Path="SmartPlan.Tests/SmartPlan.Tests.csproj" />
+</Solution>

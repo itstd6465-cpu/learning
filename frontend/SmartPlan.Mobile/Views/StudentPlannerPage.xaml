@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- [Lab 4 و Lab 7] شاشة المخطط: البحث في المواد + توليد جدول المذاكرة + الانتقال لتفاصيل أي مادة -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:SmartPlan.Core.ViewModels;assembly=SmartPlan.Core"
+             xmlns:models="clr-namespace:SmartPlan.Core.Models;assembly=SmartPlan.Core"
+             x:Class="SmartPlan.Mobile.Views.StudentPlannerPage"
+             x:DataType="vm:StudentPlannerViewModel"
+             BackgroundColor="#F8FAFC"
+             Title="Planner">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*"
+          Padding="16"
+          RowSpacing="12">
+
+        <!-- الصف 0: شريط البحث (Lab 7: كل كتابة جديدة تلغي الطلب السابق، والرد الأحدث فقط يُعرض) -->
+        <SearchBar Grid.Row="0"
+                   Placeholder="Search courses by code or title..."
+                   Text="{Binding Query}"
+                   SearchCommand="{Binding SearchCommand}"
+                   BackgroundColor="White" />
+
+        <!-- الصف 1: دائرة التحميل ورسالة الحالة -->
+        <HorizontalStackLayout Grid.Row="1" Spacing="8" HorizontalOptions="Center">
+            <ActivityIndicator IsRunning="{Binding IsBusy}"
+                               IsVisible="{Binding IsBusy}"
+                               Color="#4F46E5"
+                               HeightRequest="20"
+                               WidthRequest="20" />
+            <Label Text="{Binding Status}"
+                   FontSize="13"
+                   TextColor="#64748B"
+                   VerticalOptions="Center" />
+        </HorizontalStackLayout>
+
+        <!-- الصف 2: لوحة المجدول الذكي (Lab 7: يحسب الجلسات في Task.Run ويرسل النسبة المئوية للواجهة عبر IMainThread) -->
+        <Border Grid.Row="2"
+                Stroke="#E0E7FF"
+                StrokeShape="RoundRectangle 12"
+                BackgroundColor="#EEF2FF"
+                Padding="14">
+            <VerticalStackLayout Spacing="8">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Grid.Column="0">
+                        <Label Text="Algorithmic Study Scheduler"
+                               FontSize="14"
+                               FontFamily="OpenSansSemibold"
+                               TextColor="#312E81" />
+                        <Label Text="Orders study blocks by difficulty and due date (Task.Run)"
+                               FontSize="11"
+                               TextColor="#4338CA" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1"
+                            Text="Generate"
+                            Command="{Binding GenerateScheduleCommand}"
+                            BackgroundColor="#4F46E5"
+                            TextColor="White"
+                            MinimumHeightRequest="48"
+                            CornerRadius="6" />
+                </Grid>
+
+                <!-- يظهر شريط نسبة الإنجاز % فقط أثناء انشغال المعالجة -->
+                <Label Text="{Binding Progress}"
+                       FontSize="12"
+                       TextColor="#4F46E5"
+                       FontFamily="OpenSansSemibold"
+                       HorizontalOptions="Center"
+                       IsVisible="{Binding IsBusy}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- الصف 3: قائمة جلسات المذاكرة المولّدة -->
+        <ScrollView Grid.Row="3" MaximumHeightRequest="180">
+            <VerticalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding SmartSessions}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:StudySessionItem">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" BackgroundColor="White" Padding="12,8">
+                            <Label Text="{Binding TopicTitle}" FontSize="13" TextColor="#1E293B" />
+                            <Label Grid.Column="1" Text="{Binding ScheduledDate, StringFormat='{0:ddd dd MMM}'}" FontSize="12" TextColor="#4338CA" />
+                            <Label Grid.Row="1" Text="{Binding DurationMinutes, StringFormat='{0} minutes'}" FontSize="12" TextColor="#64748B" />
+                        </Grid>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- الصف 4: عنوان قسم المواد -->
+        <Label Grid.Row="4"
+               SemanticProperties.HeadingLevel="Level2"
+               Text="Enrolled Courses (Tap for Details)"
+               FontSize="16"
+               FontFamily="OpenSansSemibold"
+               TextColor="#1E293B" />
+
+        <!-- الصف 5: قائمة المواد القابلة للضغط (Lab 4: الضغط على مادة ينفذ SelectionChanged للانتقال إلى CourseDetailPage) -->
+        <CollectionView Grid.Row="5"
+                        ItemsSource="{Binding Courses}"
+                        SelectionMode="Single"
+                        SelectionChanged="OnCourseSelectionChanged">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:CourseItem">
+                    <Border Stroke="#E2E8F0"
+                            StrokeShape="RoundRectangle 10"
+                            BackgroundColor="White"
+                            Margin="0,4"
+                            Padding="14,12">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <BoxView Grid.Column="0"
+                                     WidthRequest="4"
+                                     Color="{Binding ColorHex}"
+                                     CornerRadius="2"
+                                     Margin="0,0,12,0" />
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                <Label Text="{Binding Code}"
+                                       FontSize="15"
+                                       FontFamily="OpenSansSemibold"
+                                       TextColor="#1E293B" />
+                                <Label Text="{Binding Title}"
+                                       FontSize="13"
+                                       TextColor="#64748B" />
+                                <Label Text="{Binding Schedule}"
+                                       FontSize="11"
+                                       TextColor="#94A3B8" />
+                            </VerticalStackLayout>
+                            <Border Grid.Column="2"
+                                    StrokeShape="RoundRectangle 6"
+                                    BackgroundColor="#F1F5F9"
+                                    Padding="6,3"
+                                    VerticalOptions="Center">
+                                <Label Text="{Binding Difficulty, StringFormat='Diff {0}/5'}"
+                                       FontSize="11"
+                                       TextColor="#475569" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+    </Grid>
+
+</ContentPage>

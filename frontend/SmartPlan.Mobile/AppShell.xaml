@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- [Lab 4] AppShell هو الحاوي الرئيسي للتنقل، يضم شريط التبويبات السفلية الأربعة -->
+<Shell
+    x:Class="SmartPlan.Mobile.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:core="clr-namespace:SmartPlan.Core;assembly=SmartPlan.Core"
+    xmlns:views="clr-namespace:SmartPlan.Mobile.Views"
+    Title="SmartPlan"
+    Shell.FlyoutBehavior="Disabled"
+    Shell.TabBarBackgroundColor="#FFFFFF"
+    Shell.TabBarForegroundColor="#4F46E5"
+    Shell.TabBarUnselectedColor="#64748B">
+
+    <!-- ربط كل تبويب باسم المسار من Routes.cs وبصفحته من Views -->
+    <TabBar>
+        <ShellContent Title="Dashboard" Icon="tab_home.png"
+                      Route="{x:Static core:Routes.Home}"
+                      ContentTemplate="{DataTemplate views:StudentHomePage}" />
+        <ShellContent Title="Planner" Icon="tab_planner.png"
+                      Route="{x:Static core:Routes.Planner}"
+                      ContentTemplate="{DataTemplate views:StudentPlannerPage}" />
+        <ShellContent Title="New Task" Icon="tab_courses.png"
+                      Route="{x:Static core:Routes.AddTask}"
+                      ContentTemplate="{DataTemplate views:AddTaskModalPage}" />
+        <ShellContent Title="Benchmark" Icon="tab_insights.png"
+                      Route="{x:Static core:Routes.Benchmark}"
+                      ContentTemplate="{DataTemplate views:BenchmarkPage}" />
+    </TabBar>
+
+</Shell>
